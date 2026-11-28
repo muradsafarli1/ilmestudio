@@ -7,10 +7,6 @@ const cartDialog = $('cart-dialog');
 const page = document.body.dataset.page || 'home';
 const pageProducts = PRODUCTS;
 let collection = 'Hamısı';
-const inquiryDialog = $('inquiry-dialog');
-let inquiryProduct = null;
-let inquiryFile = null;
-let inquiryVersion = 0;
 const rawPhotoBase = 'https://raw.githubusercontent.com/muradsafarli1/ilmestudio/main/';
 function photoUrl(p){return new URL(p.img,rawPhotoBase).href;}
 function collectionProducts(){return collection==='Hamısı'?pageProducts:pageProducts.filter(p=>p.collection===collection);}
@@ -51,7 +47,7 @@ function buildTabs(){
 function renderProducts(){
   [...tabsEl.children].forEach(btn => btn.classList.toggle('active', btn.dataset.category === category));
   const q = normalize(($('search').value || '').trim());
-  let list = collectionProducts().filter(p => (category === 'Hamısı' || p.category === category) && normalize(`${p.name} ${p.category} ${p.collection}`).includes(q));
+  let list = collectionProducts().filter(p => (category === 'Hamısı' || p.category === category) && normalize(`${p.name} ${p.category} ${p.collection} ${productCode(p)}`).includes(q));
   const sort = $('sort').value;
   if (sort === 'asc') list = [...list].sort((a,b) => a.price - b.price);
   if (sort === 'desc') list = [...list].sort((a,b) => b.price - a.price);
@@ -66,10 +62,10 @@ function renderProducts(){
         <button class="product-name" data-detail="${p.id}">${p.name}</button>
         <span class="product-price">${money(p.price)}</span>
       </div>
-      <p class="product-category">${p.category}</p>
+      <p class="product-category">Kod: ${productCode(p)}</p>
       <div class="product-actions">
         <button data-add="${p.id}">Səbətə əlavə et</button>
-        <button data-info="${p.id}">Qiymət soruş</button>
+        <button data-info="${p.id}">Sifariş et</button>
       </div>
     </article>
   `).join('') : (page==='bags' && !pageProducts.length ? '<div class="empty bag-empty"><h3>Yeni modellər hazırlanır</h3><p>Çanta sifarişi barədə WhatsApp-da məlumat ala bilərsiniz.</p><button class="primary-btn" data-bag-contact>Model barədə soruş</button></div>' : '<p class="empty">Axtarışınıza uyğun məhsul tapılmadı.</p>');
@@ -108,22 +104,9 @@ function openWhatsApp(message){
  window.open(url,'_blank','noopener,noreferrer');
 }
 
-function inquiryMessage(p){return `Salam! Bu məhsulun qiymətini və mövcudluğunu öyrənmək istəyirəm.\nMəhsul: ${p.name}\nKod: IL-${String(p.id).padStart(3,'0')}\nTəxmini qiymət: ${money(p.price)}\nMəhsulun şəkli: ${photoUrl(p)}`;}
-async function preparePhoto(p){
-  for(const url of [p.img,photoUrl(p)]){
-    try{const res=await fetch(url);if(!res.ok)continue;const blob=await res.blob();if(!blob.type.startsWith('image/'))continue;return new File([blob],`IL-${p.id}.webp`,{type:blob.type});}catch{}
-  }
-  return null;
-}
-function shareProductInfo(p){
- const version=++inquiryVersion;inquiryProduct=p;inquiryFile=null;
- if(detailDialog.open)detailDialog.close();
- $('inquiry-content').innerHTML=`<div class="inquiry-layout"><img src="${p.img}" alt="${p.name}"><div><h2>Qiymət soruş</h2><h3>${p.name}</h3><p>IL-${String(p.id).padStart(3,'0')} · ${money(p.price)} (təxmini)</p><p>Şəkil və məhsul məlumatları sorğuya hazırdır.</p><div class="inquiry-actions"><button class="primary-btn" id="inquiry-chat">WhatsApp-da soruş ↗</button><button class="secondary-btn" id="inquiry-share" disabled>Şəkil + mətn paylaş</button><a class="download-photo" href="${p.img}" download="IL-${p.id}.webp">Şəkli saxla</a></div><p id="share-status" class="order-hint">Şəkil hazırlanır…</p><p class="order-hint">Birbaşa WhatsApp mesajına məhsulun foto keçidi əlavə olunur. Foto faylını göndərmək üçün paylaş düyməsindən WhatsApp-ı və mağazanın söhbətini seçin.</p></div></div>`;
- $('inquiry-chat').addEventListener('click',()=>openWhatsApp(inquiryMessage(p)));
- $('inquiry-share').addEventListener('click',async()=>{if(!inquiryFile)return;try{await navigator.share({files:[inquiryFile],text:inquiryMessage(p),title:p.name})}catch(e){if(e.name!=='AbortError')toast('Şəkli saxlayıb WhatsApp-da əlavə edə bilərsiniz.')}});
- if(!inquiryDialog.open)inquiryDialog.showModal();
- preparePhoto(p).then(file=>{if(version!==inquiryVersion||!inquiryDialog.open)return;inquiryFile=file;const supported=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));$('inquiry-share').disabled=!supported;$('share-status').textContent=supported?'Şəkil və mətn paylaşılmağa hazırdır.':'Bu brauzerdə foto faylını birbaşa paylaşmaq dəstəklənmir. Şəkli saxlayıb söhbətə əlavə edin.'});
-}
+function productCode(p){return p.code||String(129830000+p.id);}
+function inquiryMessage(p){return `Salam! ${p.name} — ${p.price} AZN.\nKod: ${productCode(p)}\nHazırda mövcuddur?\n${photoUrl(p)}`;}
+function shareProductInfo(p){openWhatsApp(inquiryMessage(p));}
 function openDetail(id){
   const p = product(id);
   if(!p) return;
@@ -131,13 +114,13 @@ function openDetail(id){
     <div class="detail-layout">
       <img src="${p.img}" alt="${p.name}">
       <div class="detail-copy">
-        <div class="detail-meta"><span>${p.category}</span><span>əl işi məhsul</span></div>
+        <div class="detail-meta">Kod: ${productCode(p)}</div>
         <h2>${p.name}</h2>
-        <p>Bu görüntü nümunə kolleksiya vizualıdır. Son məhsulda rəng, tekstura və ölçü istəyə uyğun dəyişdirilə bilər. Qiymət ilkin təklifdir.</p>
+        <p>Qiymət və mövcudluğu WhatsApp-da dəqiqləşdirin. Şəkil nümunə modelidir.</p>
         <strong class="detail-price">${money(p.price)}</strong>
         <div class="detail-buttons">
           <button class="primary-btn" data-add="${p.id}">Səbətə əlavə et</button>
-          <button class="secondary-btn" data-info="${p.id}">Qiymət soruş</button>
+          <button class="secondary-btn" data-info="${p.id}">Sifariş et</button>
           <button class="secondary-btn" data-open-image="${p.img}">Şəkli aç</button>
         </div>
       </div>
@@ -164,15 +147,16 @@ function resetHeroTimer(){
   if(!paused && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer=setInterval(()=>{if(!document.hidden) switchHero(heroIndex+1)},6500);
 }
 function startHero(){
-  const dots=$('hero-dots'); if(!dots)return;
-  dots.innerHTML=heroSlides.map((_,i)=>`<button aria-label="Slayd ${i+1}" data-hero="${i}"></button>`).join('');
-  switchHero(0);resetHeroTimer();
-  $('hero-prev').addEventListener('click',()=>{switchHero(heroIndex-1);resetHeroTimer()});
-  $('hero-next').addEventListener('click',()=>{switchHero(heroIndex+1);resetHeroTimer()});
-  $('hero-pause').addEventListener('click',()=>{paused=!paused;$('hero-pause').textContent=paused?'▶':'Ⅱ';$('hero-pause').setAttribute('aria-label',paused?'Avtomatik keçidi başlat':'Avtomatik keçidi dayandır');resetHeroTimer()});
-  let x=0,y=0;
-  $('hero-visual').addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY},{passive:true});
-  $('hero-visual').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){switchHero(heroIndex+(dx<0?1:-1));resetHeroTimer()}},{passive:true});
+ if(!$('hero-visual'))return;
+ switchHero(0);resetHeroTimer();
+ const hero=$('hero-visual').closest('.hero');
+ hero.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover)').matches){paused=true;resetHeroTimer()}});
+ hero.addEventListener('pointerleave',()=>{paused=false;resetHeroTimer()});
+ hero.addEventListener('focusin',()=>{paused=true;resetHeroTimer()});
+ hero.addEventListener('focusout',e=>{if(!hero.contains(e.relatedTarget)){paused=false;resetHeroTimer()}});
+ let x=0,y=0;
+ $('hero-visual').addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY},{passive:true});
+ $('hero-visual').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){switchHero(heroIndex+(dx<0?1:-1));resetHeroTimer()}},{passive:true});
 }
 function jumpToCategory(cat){
   if(page==='home'){location.href='products.html?collection='+encodeURIComponent('Yeni il')+(cat==='Hamısı'?'':'&category='+encodeURIComponent(cat));return}
@@ -214,7 +198,7 @@ document.addEventListener('click', async (e)=>{
   if(!btn) return;
   const d = btn.dataset || {};
   if(btn.matches('article.collection-card') && d.jumpCategory){ jumpToCategory(d.jumpCategory); return; }
-  if(d.hero !== undefined){switchHero(Number(d.hero));resetHeroTimer();}
+
   if(d.bagContact!==undefined) openWhatsApp('Salam! Toxunma çanta sifarişi barədə məlumat almaq istəyirəm.');
   if(d.detail) openDetail(d.detail);
   if(d.add){ addToCart(d.add, 1); }
@@ -240,13 +224,13 @@ $('search')?.addEventListener('input', renderProducts);
 $('sort')?.addEventListener('change', renderProducts);
 $('basket').addEventListener('click', ()=>{ renderCart(); cartDialog.showModal(); });
 $('header-whatsapp')?.addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
-$('footer-whatsapp').addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
+$('footer-whatsapp')?.addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
 $('custom-contact')?.addEventListener('click', ()=>openWhatsApp('Salam! Fərdi sifariş vermək istəyirəm.'));
 $('checkout').addEventListener('click', ()=>{
   const items = cartItems();
   if(!items.length) return;
   const total = items.reduce((n,p)=>n + p.price * cart[p.id], 0);
-  const message = 'Salam! Bu məhsulları sifariş etmək istəyirəm:%0A' + items.map(p => `• ${p.name} × ${cart[p.id]} — ${money(p.price * cart[p.id])}`).join('%0A') + `%0A Təxmini cəm: ${money(total)}`;
+  const message = 'Salam! Bu məhsulları sifariş etmək istəyirəm:%0A' + items.map(p => `• ${p.name} × ${cart[p.id]} — ${money(p.price * cart[p.id])} | Kod: ${productCode(p)}\n${photoUrl(p)}`).join('%0A') + `%0A Təxmini cəm: ${money(total)}`;
   openWhatsApp(decodeURIComponent(message));
 });
 
@@ -273,6 +257,7 @@ renderCart();
 startHero();
 setupReveal();
 if($('order-form')){
+ $('order-photo').addEventListener('change',()=>{$('file-name').textContent=$('order-photo').files[0]?.name||'Şəkil seçilməyib';});
  if(new URLSearchParams(location.search).get('type')==='bag')$('order-type').value='Toxunma çanta';
  $('order-form').addEventListener('submit',async e=>{e.preventDefault();const message='Salam! Fərdi sifariş vermək istəyirəm.\nMəhsul növü: '+$('order-type').value+'\n'+$('order-note').value;const file=$('order-photo').files[0];if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:message});return}catch(err){if(err.name==='AbortError')return;}}openWhatsApp(message);});
 }
