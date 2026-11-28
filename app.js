@@ -164,7 +164,7 @@ function jumpToCategory(cat){
 }
 
 function setupReveal(){
-  const els = [...document.querySelectorAll('.featured-product, .home-editorial, .home-custom')];
+  const els = [...document.querySelectorAll('.featured-product, .handmade-showcase, .home-custom')];
   if (!('IntersectionObserver' in window)) { els.forEach(el=>el.classList.add('revealed')); return; }
   const observer = new IntersectionObserver((entries)=>{
     entries.forEach(entry => {
@@ -227,6 +227,36 @@ function renderFeatured(){
  el.innerHTML=[8,31,37,29].map(id=>product(id)).filter(Boolean).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${p.name}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
 }
 renderFeatured();
+function startShowcase(){
+ const mosaic=$('showcase-mosaic');if(!mosaic||!PRODUCTS.length)return;
+ const groups=new Map();
+ PRODUCTS.forEach(p=>{if(!groups.has(p.category))groups.set(p.category,[]);groups.get(p.category).push(p)});
+ const buckets=[...groups.values()],pool=[];
+ for(let n=0;n<Math.max(...buckets.map(b=>b.length));n++)for(const b of buckets)if(b[n])pool.push(b[n]);
+ if(pool.length>=100)$('showcase-title').textContent='100-lərlə əl işi bir yerdə';
+ const count=Math.min(8,pool.length),tiles=[];
+ let cursor=count,slot=0,active=false,busy=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function updateTile(tile,p){tile.dataset.detail=String(p.id);tile.setAttribute('aria-label',p.name);tile.querySelector('img').alt=p.name;tile.querySelector('img').src=p.img;}
+ for(let i=0;i<count;i++){const tile=document.createElement('button');tile.type='button';tile.className='showcase-tile';const img=document.createElement('img');img.loading='lazy';img.decoding='async';tile.append(img);updateTile(tile,pool[i]);mosaic.append(tile);tiles.push(tile)}
+ const toggle=$('showcase-toggle');
+ function sync(){toggle.setAttribute('aria-pressed',String(paused));toggle.setAttribute('aria-label',paused?'Şəkil dəyişməsini başlat':'Şəkil dəyişməsini dayandır');toggle.innerHTML=paused?'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5h3v14H8zm5 0h3v14h-3z"/></svg>'}
+ toggle.addEventListener('click',()=>{paused=!paused;sync()});sync();
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{active=entries.some(e=>e.isIntersecting)},{threshold:0.12});observer.observe(mosaic)}else active=true;
+ setInterval(()=>{
+   if(paused||!active||document.hidden||busy||pool.length<=count||document.querySelector('dialog[open]'))return;
+   const tile=tiles[slot++%count];if(tile.matches(':hover, :focus-within'))return;
+   const visible=new Set(tiles.map(t=>Number(t.dataset.detail)));let p=null;
+   for(let n=0;n<pool.length;n++){const candidate=pool[cursor++%pool.length];if(!visible.has(candidate.id)){p=candidate;break}}
+   if(!p)return;busy=true;
+   const preload=new Image();let finished=false;
+   function release(){if(finished)return;finished=true;busy=false;}
+   const timeout=setTimeout(release,4000);
+   preload.onerror=()=>{clearTimeout(timeout);release()};
+   preload.onload=()=>{clearTimeout(timeout);if(finished||paused||!active){release();return;}tile.classList.add('switching');setTimeout(()=>{if(!paused&&!tile.matches(':hover, :focus-within'))updateTile(tile,p);tile.classList.remove('switching');release()},300)};
+   preload.src=p.img;
+ },1150);
+}
+startShowcase();
 $('sort')?.addEventListener('change', renderProducts);
 $('basket').addEventListener('click', ()=>{ renderCart(); cartDialog.showModal(); });
 $('header-whatsapp')?.addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
