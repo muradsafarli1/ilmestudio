@@ -4,7 +4,10 @@ const tabsEl = $('tabs');
 const gridEl = $('grid');
 const detailDialog = $('detail-dialog');
 const cartDialog = $('cart-dialog');
+const page = document.body.dataset.page || 'home';
+const pageProducts = page==='bags' ? PRODUCTS.filter(p=>p.category==='Toxunma çantalar') : page==='toys' ? PRODUCTS.filter(p=>[6,7,8,10].includes(p.id)||p.category==='Toxunma oyuncaqlar') : PRODUCTS;
 let category = 'Hamısı';
+let paused = false;
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('ilme-v3-cart') || '{}') || {}; } catch {}
 
@@ -25,7 +28,7 @@ function cartItems(){ return PRODUCTS.filter(p => cart[p.id] > 0); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2400); }
 
 function buildTabs(){
-  const categories = ['Hamısı', ...new Set(PRODUCTS.map(p => p.category))];
+  const categories = ['Hamısı', ...new Set(pageProducts.map(p => p.category))];
   tabsEl.innerHTML = '';
   categories.forEach(c => {
     const btn = document.createElement('button');
@@ -40,7 +43,7 @@ function buildTabs(){
 function renderProducts(){
   [...tabsEl.children].forEach(btn => btn.classList.toggle('active', btn.dataset.category === category));
   const q = normalize(($('search').value || '').trim());
-  let list = PRODUCTS.filter(p => (category === 'Hamısı' || p.category === category) && normalize(`${p.name} ${p.category}`).includes(q));
+  let list = pageProducts.filter(p => (category === 'Hamısı' || p.category === category) && normalize(`${p.name} ${p.category}`).includes(q));
   const sort = $('sort').value;
   if (sort === 'asc') list = [...list].sort((a,b) => a.price - b.price);
   if (sort === 'desc') list = [...list].sort((a,b) => b.price - a.price);
@@ -61,7 +64,7 @@ function renderProducts(){
         <button data-info="${p.id}">Məlumat al</button>
       </div>
     </article>
-  `).join('') : '<p class="empty">Axtarışınıza uyğun məhsul tapılmadı.</p>';
+  `).join('') : (page==='bags' && !pageProducts.length ? '<div class="empty bag-empty"><h3>Yeni modellər hazırlanır</h3><p>Çanta sifarişi barədə WhatsApp-da məlumat ala bilərsiniz.</p><button class="primary-btn" data-bag-contact>Model barədə soruş</button></div>' : '<p class="empty">Axtarışınıza uyğun məhsul tapılmadı.</p>');
 }
 
 function renderCart(){
@@ -146,25 +149,32 @@ function switchHero(index){
   $('hero-small-image-a').src = slide.smallA; $('hero-small-image-a').alt = slide.altA;
   $('hero-small-image-b').src = slide.smallB; $('hero-small-image-b').alt = slide.altB;
   $('hero-cta').dataset.jumpCategory = ['Hamısı','Fərdi hədiyyələr','Ev dekoru','Toxunma'][heroIndex];
+  document.querySelectorAll('#hero-dots button').forEach((el,i)=>el.setAttribute('aria-current',String(i===heroIndex)));
+  const visual=$('hero-visual'); visual.classList.remove('slide-in'); void visual.offsetWidth; visual.classList.add('slide-in');
 }
 
-function startHero(){
-  const dots = $('hero-dots');
-  dots.innerHTML = heroSlides.map((_,i)=>`<button aria-label="Slide ${i+1}" data-hero="${i}" class="${i===0?'active':''}"></button>`).join('');
-  switchHero(0);
+function resetHeroTimer(){
   clearInterval(heroTimer);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => { if (!document.hidden && !$('hero-slider').closest('.hero').matches(':hover, :focus-within')) switchHero(heroIndex + 1); }, 6000);
+  if(!paused && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer=setInterval(()=>{if(!document.hidden) switchHero(heroIndex+1)},6500);
 }
-
+function startHero(){
+  const dots=$('hero-dots'); if(!dots)return;
+  dots.innerHTML=heroSlides.map((_,i)=>`<button aria-label="Slayd ${i+1}" data-hero="${i}"></button>`).join('');
+  switchHero(0);resetHeroTimer();
+  $('hero-prev').addEventListener('click',()=>{switchHero(heroIndex-1);resetHeroTimer()});
+  $('hero-next').addEventListener('click',()=>{switchHero(heroIndex+1);resetHeroTimer()});
+  $('hero-pause').addEventListener('click',()=>{paused=!paused;$('hero-pause').textContent=paused?'▶':'Ⅱ';$('hero-pause').setAttribute('aria-label',paused?'Avtomatik keçidi başlat':'Avtomatik keçidi dayandır');resetHeroTimer()});
+  let x=0,y=0;
+  $('hero-visual').addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY},{passive:true});
+  $('hero-visual').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){switchHero(heroIndex+(dx<0?1:-1));resetHeroTimer()}},{passive:true});
+}
 function jumpToCategory(cat){
-  category = cat;
-  $('search').value = '';
-  renderProducts();
-  $('shop').scrollIntoView({behavior:'smooth', block:'start'});
+  if(page==='home'){location.href=cat==='Toxunma'?'toys.html':'christmas.html'+(cat==='Hamısı'?'':'?category='+encodeURIComponent(cat));return}
+  category=cat; $('search').value='';renderProducts();
 }
 
 function setupReveal(){
-  const els = [...document.querySelectorAll('.collection-card, .ordering-card, .shop .section-head')];
+  const els = [...document.querySelectorAll('.home-links a, .custom-strip, .catalog-intro, .shop .section-head')];
   if (!('IntersectionObserver' in window)) { els.forEach(el=>el.classList.add('revealed')); return; }
   const observer = new IntersectionObserver((entries)=>{
     entries.forEach(entry => {
@@ -198,7 +208,8 @@ document.addEventListener('click', async (e)=>{
   if(!btn) return;
   const d = btn.dataset || {};
   if(btn.matches('article.collection-card') && d.jumpCategory){ jumpToCategory(d.jumpCategory); return; }
-  if(d.hero !== undefined){ switchHero(Number(d.hero)); clearInterval(heroTimer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(()=>{if(!document.hidden && !$('hero-slider').closest('.hero').matches(':hover, :focus-within')) switchHero(heroIndex+1);}, 6000); }
+  if(d.hero !== undefined){switchHero(Number(d.hero));resetHeroTimer();}
+  if(d.bagContact!==undefined) openWhatsApp('Salam! Toxunma çanta sifarişi barədə məlumat almaq istəyirəm.');
   if(d.detail) openDetail(d.detail);
   if(d.add){ addToCart(d.add, 1); }
   if(d.info){ const p = product(d.info); if(p) shareProductInfo(p); }
@@ -219,8 +230,8 @@ function addToCart(id, delta){
   if(delta > 0) toast(`${p.name} səbətə əlavə olundu.`);
 }
 
-$('search').addEventListener('input', renderProducts);
-$('sort').addEventListener('change', renderProducts);
+$('search')?.addEventListener('input', renderProducts);
+$('sort')?.addEventListener('change', renderProducts);
 $('basket').addEventListener('click', ()=>{ renderCart(); cartDialog.showModal(); });
 $('header-whatsapp').addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
 $('footer-whatsapp').addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
@@ -243,8 +254,8 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 
 document.querySelectorAll('.collection-card').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToCategory(el.dataset.jumpCategory);}}));
-buildTabs();
-renderProducts();
+document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page')});
+if(tabsEl&&gridEl){const initial=new URLSearchParams(location.search).get('category');if(initial&&pageProducts.some(p=>p.category===initial))category=initial;buildTabs();renderProducts();}
 renderCart();
 startHero();
 setupReveal();

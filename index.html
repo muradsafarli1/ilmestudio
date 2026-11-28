@@ -6,24 +6,17 @@
   <meta name="theme-color" content="#ffffff">
   <title>İLMƏ — qış kolleksiyası</title>
   <meta name="description" content="Yeni il və qış mövsümü üçün əl işi kolleksiyalar, dekorlar və fərdi hədiyyələr.">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="config.js"></script>
   <script defer src="products.js"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
-<body>
+<body data-page="home">
   <header class="site-header">
-    <a class="brand" href="#top">İlmə</a>
-    <nav class="main-nav">
-      <a href="#collections">Kolleksiyalar</a>
-      <a href="#shop">Mağaza</a>
-      <a href="#ordering">Sifariş</a>
-    </nav>
-    <div class="header-actions">
-      <button class="text-btn" id="header-whatsapp">WhatsApp</button>
-      <button class="cart-btn" id="basket" aria-label="Səbəti aç">Səbət <span id="count">0</span></button>
-    </div>
-  </header>
+<a class="brand" href="index.html" aria-label="İlmə — ana səhifə">İlmə</a>
+<nav class="main-nav" aria-label="Əsas menyu"><a href="christmas.html" data-nav="christmas">Christmas</a><a href="bags.html" data-nav="bags">Toxunma çantalar</a><a href="toys.html" data-nav="toys">Toxunma oyuncaqlar</a></nav>
+<div class="header-actions"><button class="text-btn" id="header-whatsapp">WhatsApp</button><button class="cart-btn" id="basket" aria-label="Səbəti aç">Səbət <span id="count">0</span></button></div>
+</header>
 
   <main id="top">
     <section class="hero section-reveal">
@@ -48,7 +41,7 @@
         </div>
         <div class="hero-controls">
           <button class="primary-btn" id="hero-cta" data-jump-category="Hamısı">Kolleksiyaya bax <span aria-hidden="true">↗</span></button>
-          <div class="hero-dots" id="hero-dots" aria-label="Hero bölmələri"></div>
+          <div class="slider-nav" aria-label="Slayd idarəetməsi"><button class="slider-arrow" id="hero-prev" aria-label="Əvvəlki slayd">←</button><div class="hero-dots" id="hero-dots" aria-label="Slaydlar"></div><button class="slider-arrow" id="hero-next" aria-label="Növbəti slayd">→</button><button class="slider-pause" id="hero-pause" aria-label="Avtomatik keçidi dayandır">Ⅱ</button></div>
         </div>
       </div>
       <div class="hero-visual" id="hero-visual">
@@ -58,94 +51,14 @@
       </div>
     </section>
 
-    <section id="collections" class="collections section-reveal">
-      <div class="section-head split">
-        <div>
-          <h2>Kolleksiyalar</h2>
-        </div>
-      </div>
-      <div class="collection-grid">
-        <article class="collection-card tall" data-jump-category="Fərdi hədiyyələr" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/35.webp" alt="Hədiyyə kisəsi"></div>
-          <div class="collection-card-copy">
-            <h3>Hədiyyələr</h3>
-          </div>
-        </article>
-        <article class="collection-card" data-jump-category="Yolka bəzəkləri" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/29.webp" alt="Mirvari qar dənəsi"></div>
-          <div class="collection-card-copy">
-            <h3>Yolka bəzəkləri</h3>
-          </div>
-        </article>
-        <article class="collection-card" data-jump-category="Ev dekoru" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/32.webp" alt="İşıqlı qış evi"></div>
-          <div class="collection-card-copy">
-            <h3>Ev üçün dekor</h3>
-          </div>
-        </article>
-        <article class="collection-card wide" data-jump-category="Şamlar" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/19.webp" alt="Banka şamı"></div>
-          <div class="collection-card-copy">
-            <h3>Şamlar</h3>
-          </div>
-        </article>
-        <article class="collection-card" data-jump-category="Toxunma" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/08.webp" alt="Toxunma Şaxta baba"></div>
-          <div class="collection-card-copy">
-            <h3>Toxunma</h3>
-          </div>
-        </article>
-        <article class="collection-card" data-jump-category="Süfrə dekoru" tabindex="0" role="button">
-          <div class="collection-card-media"><img src="assets/39.webp" alt="Bayram masa kompozisiyası"></div>
-          <div class="collection-card-copy">
-            <h3>Süfrə dekoru</h3>
-          </div>
-        </article>
-      </div>
-    </section>
+<section class="home-links" aria-label="Kolleksiyalar"><a href="christmas.html"><img src="assets/11.webp" alt="Yeni il çələngi" loading="lazy"><span>Christmas <span aria-hidden="true">↗</span></span></a><a href="bags.html" class="bag-link"><div class="bag-editorial"><svg viewBox="0 0 260 200" aria-hidden="true"><path d="M83 87V62c0-55 94-55 94 0v25M44 83h172l-13 98H57Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M58 105h144M56 117h148M55 129h150M54 141h152M53 153h154M52 165h156" stroke="currentColor" stroke-width="1" opacity=".5"/></svg></div><span>Toxunma çantalar <span aria-hidden="true">↗</span></span></a><a href="toys.html"><img src="assets/07.webp" alt="Toxunma maral" loading="lazy"><span>Toxunma oyuncaqlar <span aria-hidden="true">↗</span></span></a></section>
 
-    <section id="shop" class="shop section-reveal">
-      <div class="section-head">
-        <div>
-          <h2>Məhsullar</h2>
-          <p>Qiymətlər təxmini təqdim olunur; son qiymət hazırlanma çətinliyinə və ölçüyə görə dəyişə bilər.</p>
-        </div>
-        <div class="shop-meta" id="results"></div>
-      </div>
-      <div class="shop-toolbar">
-        <div class="tabs" id="tabs"></div>
-        <div class="tools">
-          <input id="search" type="search" placeholder="Məhsul axtar">
-          <select id="sort">
-            <option value="default">Sıralama</option>
-            <option value="asc">Ucuzdan bahaya</option>
-            <option value="desc">Bahadan ucuza</option>
-          </select>
-        </div>
-      </div>
-      <div id="grid" class="product-grid"></div>
-    </section>
-
-    <section id="ordering" class="ordering section-reveal">
-      <div class="ordering-card">
-        <h2>Sifariş necə işləyir?</h2>
-        <ol>
-          <li>Məhsulu açın və “Məlumat al” düyməsinə basın.</li>
-          <li>WhatsApp-da məhsul barədə məlumat alın.</li>
-          <li>Rəng, ölçü, say və təhvil vaxtını orada dəqiqləşdirirsiniz.</li>
-        </ol>
-      </div>
-      <div class="ordering-card accent">
-        <h3>Fərdi sifariş?</h3>
-        <p>Əgər tam istədiyiniz məhsul yoxdursa, hazır modellərdən birini əsas götürüb rəng, yazı və qablaşdırmanı dəyişmək olar.</p>
-        <button class="primary-btn" id="custom-contact">WhatsApp ilə danış</button>
-      </div>
-    </section>
+<section class="custom-strip"><h2>Fərdi sifariş</h2><p>Rəng, ölçü və dizayn seçiminizi WhatsApp-da bizimlə paylaşın.</p><button class="primary-btn" id="custom-contact">Əlaqə ↗</button></section>
   </main>
 
   <footer class="site-footer">
     <div>
-      <a class="brand footer-brand" href="#top">İlmə</a>
+      <a class="brand footer-brand" href="index.html">İlmə</a>
       <p>Əl işi qış kolleksiyası · Bütün qiymətlər təxmini təqdim olunur.</p>
     </div>
     <button class="text-btn" id="footer-whatsapp">WhatsApp ilə əlaqə</button>
