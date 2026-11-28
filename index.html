@@ -3,20 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f0e7">
+  <meta name="theme-color" content="#ffffff">
   <title>İLMƏ — qış kolleksiyası</title>
   <meta name="description" content="Yeni il və qış mövsümü üçün əl işi kolleksiyalar, dekorlar və fərdi hədiyyələr.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="config.js"></script>
   <script defer src="products.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#top">İlmə</a>
     <nav class="main-nav">
       <a href="#collections">Kolleksiyalar</a>
-      <a href="#stories">Seçilənlər</a>
       <a href="#shop">Mağaza</a>
       <a href="#ordering">Sifariş</a>
     </nav>
@@ -29,27 +28,26 @@
   <main id="top">
     <section class="hero section-reveal">
       <div class="hero-copy">
-        <div class="hero-meta">qış kolleksiyası 2026 / 2027</div>
         <div class="hero-slider" id="hero-slider">
           <div class="hero-text active" data-index="0">
             <h1>Qış kolleksiyamıza bax.</h1>
-            <p>Yolka üçün xırda detallar, ev üçün isti dekorlar, hədiyyə üçün səliqəli əl işləri — hamısı bir arada.</p>
+            <p>Yolka bəzəkləri, qış dekorları və əl işi hədiyyələr.</p>
           </div>
           <div class="hero-text" data-index="1">
-            <h1>Hədiyyə dəstləri və qablaşdırma.</h1>
-            <p>Hədiyyə qutuları, naxışlı kisələr və təbrik kartları ilə hazır təqdimat hissi yaradan dəstlər.</p>
+            <h1>Hədiyyələr.</h1>
+            <p>Hədiyyə qutuları, naxışlı kisələr və təbrik açıqcaları.</p>
           </div>
           <div class="hero-text" data-index="2">
-            <h1>Evin içində bayram ab-havası.</h1>
-            <p>Çələnglər, mini yelkalar, işıqlı qış evləri və masa kompozisiyaları ilə isti künclər yaradın.</p>
+            <h1>Evinizdə bayram.</h1>
+            <p>Çələnglər, mini yolkalar və bayram süfrəsi üçün dekorlar.</p>
           </div>
           <div class="hero-text" data-index="3">
-            <h1>Toxunma fiqurlar və yumşaq detal.</h1>
-            <p>Qar adamı, maral, Şaxta baba və digər toxunma məhsullar kiçik, amma yaddaqalan hədiyyə olur.</p>
+            <h1>Toxunma oyuncaqlar.</h1>
+            <p>Qar adamları, marallar və yumşaq əl işi oyuncaqlar.</p>
           </div>
         </div>
         <div class="hero-controls">
-          <a class="primary-btn" href="#shop">Mağazaya keç</a>
+          <button class="primary-btn" id="hero-cta" data-jump-category="Hamısı">Kolleksiyaya bax <span aria-hidden="true">↗</span></button>
           <div class="hero-dots" id="hero-dots" aria-label="Hero bölmələri"></div>
         </div>
       </div>
@@ -57,93 +55,52 @@
         <div class="hero-card hero-main"><img id="hero-main-image" src="assets/31.webp" alt="Bayram hədiyyə qutusu"></div>
         <div class="hero-card hero-small hero-small-a"><img id="hero-small-image-a" src="assets/35.webp" alt="Naxışlı hədiyyə kisəsi"></div>
         <div class="hero-card hero-small hero-small-b"><img id="hero-small-image-b" src="assets/11.webp" alt="Qış çələngi"></div>
-        <div class="hero-panel">
-          <div class="hero-panel-top">
-            <span id="hero-label">Hədiyyə dəstləri</span>
-            <span id="hero-price">6 ₼ — 42 ₼</span>
-          </div>
-          <p id="hero-note">Seçilmiş kolleksiyada qablaşdırma, açıqca və dekor məhsullarını birlikdə görün.</p>
-        </div>
       </div>
     </section>
 
     <section id="collections" class="collections section-reveal">
       <div class="section-head split">
         <div>
-          <h2>Xüsusi bölmələr</h2>
-          <p>Sadəcə məhsullar yox — fərqli ehtiyaclara görə hazırlanmış kolleksiyalar.</p>
+          <h2>Kolleksiyalar</h2>
         </div>
       </div>
       <div class="collection-grid">
-        <article class="collection-card tall" data-jump-category="Fərdi hədiyyələr">
+        <article class="collection-card tall" data-jump-category="Fərdi hədiyyələr" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/35.webp" alt="Hədiyyə kisəsi"></div>
           <div class="collection-card-copy">
-            <h3>Çantalar & qablaşdırma</h3>
-            <p>Kisələr, hədiyyə qutuları, açıqcalar və təqdimat üçün xırda tamamlayıcılar.</p>
+            <h3>Hədiyyələr</h3>
           </div>
         </article>
-        <article class="collection-card" data-jump-category="Yolka bəzəkləri">
+        <article class="collection-card" data-jump-category="Yolka bəzəkləri" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/29.webp" alt="Mirvari qar dənəsi"></div>
           <div class="collection-card-copy">
             <h3>Yolka bəzəkləri</h3>
-            <p>Keçə, toxunma, taxta və keramika detallarla hazırlanan asılqanlar.</p>
           </div>
         </article>
-        <article class="collection-card" data-jump-category="Ev dekoru">
+        <article class="collection-card" data-jump-category="Ev dekoru" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/32.webp" alt="İşıqlı qış evi"></div>
           <div class="collection-card-copy">
             <h3>Ev üçün dekor</h3>
-            <p>Çələnglər, masa üstü kompozisiyalar, mini yelkalar və yumşaq tekstil vurğuları.</p>
           </div>
         </article>
-        <article class="collection-card wide" data-jump-category="Şamlar">
+        <article class="collection-card wide" data-jump-category="Şamlar" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/19.webp" alt="Banka şamı"></div>
           <div class="collection-card-copy">
-            <h3>Şamlar & ətirli künclər</h3>
-            <p>Darçın, portağal və isti tonlarla qurulan kiçik qış ab-havası.</p>
+            <h3>Şamlar</h3>
           </div>
         </article>
-        <article class="collection-card" data-jump-category="Toxunma">
+        <article class="collection-card" data-jump-category="Toxunma" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/08.webp" alt="Toxunma Şaxta baba"></div>
           <div class="collection-card-copy">
-            <h3>Toxunma fiqurlar</h3>
-            <p>Balaca, yumşaq və şəxsi hədiyyə kimi seçilən əl işi fiqurlar.</p>
+            <h3>Toxunma</h3>
           </div>
         </article>
-        <article class="collection-card" data-jump-category="Süfrə dekoru">
+        <article class="collection-card" data-jump-category="Süfrə dekoru" tabindex="0" role="button">
           <div class="collection-card-media"><img src="assets/39.webp" alt="Bayram masa kompozisiyası"></div>
           <div class="collection-card-copy">
-            <h3>Süfrə & masa dekoru</h3>
-            <p>Fincanlar, salfetlər və bayram süfrəsini yığan xırda vurğular.</p>
+            <h3>Süfrə dekoru</h3>
           </div>
         </article>
-      </div>
-    </section>
-
-    <section id="stories" class="stories section-reveal">
-      <div class="story-block story-a">
-        <div class="story-copy">
-          <span class="eyebrow">seçilən dəst</span>
-          <h2>Hazır hədiyyə üçün yığılmış seçimlər.</h2>
-          <p>Bir qutuda şam, bəzək və xırda dekorları birləşdirmək istəyənlər üçün uyğun variantlar. Bəzən ən rahat seçim elə əvvəlcədən düşünülmüş dəstdir.</p>
-          <button class="primary-btn muted" data-jump-category="Fərdi hədiyyələr">Hədiyyə kolleksiyasına keç</button>
-        </div>
-        <div class="story-media stagger-stack">
-          <img src="assets/31.webp" alt="Bayram hədiyyə qutusu">
-          <img src="assets/34.webp" alt="Əl işi açıqca">
-          <img src="assets/35.webp" alt="Hədiyyə kisəsi">
-        </div>
-      </div>
-      <div class="story-block story-b">
-        <div class="story-media editorial-frame">
-          <img src="assets/11.webp" alt="Çələng">
-        </div>
-        <div class="story-copy">
-          <span class="eyebrow">ev ab-havası</span>
-          <h2>Qapıdan masaya qədər qış hissi.</h2>
-          <p>Çələng, masa dekoru, işıqlı ev və mini yolka kimi məhsullar birlikdə istifadə olunanda daha tamam görünür. Ona görə saytda ayrıca dekor istiqaməti ayırdım.</p>
-          <button class="secondary-btn" data-jump-category="Ev dekoru">Ev dekoruna bax</button>
-        </div>
       </div>
     </section>
 
@@ -174,7 +131,7 @@
         <h2>Sifariş necə işləyir?</h2>
         <ol>
           <li>Məhsulu açın və “Məlumat al” düyməsinə basın.</li>
-          <li>WhatsApp üçün hazır mətn açılır; uyğun cihazlarda şəkli paylaşmaq da cəhd olunur.</li>
+          <li>WhatsApp-da məhsul barədə məlumat alın.</li>
           <li>Rəng, ölçü, say və təhvil vaxtını orada dəqiqləşdirirsiniz.</li>
         </ol>
       </div>

@@ -49,13 +49,13 @@ function renderProducts(){
     <article class="product-card section-reveal revealed">
       <button class="product-media" data-detail="${p.id}" aria-label="${p.name}">
         <img loading="lazy" src="${p.img}" alt="${p.name}">
-        <span class="product-badge">${p.category}</span>
+        
       </button>
       <div class="product-info">
         <button class="product-name" data-detail="${p.id}">${p.name}</button>
         <span class="product-price">${money(p.price)}</span>
       </div>
-      <p class="product-category">Əl işi məhsul · təxmini qiymət</p>
+      <p class="product-category">${p.category}</p>
       <div class="product-actions">
         <button data-add="${p.id}">Səbətə əlavə et</button>
         <button data-info="${p.id}">Məlumat al</button>
@@ -87,12 +87,12 @@ function renderCart(){
 }
 
 function getWhatsAppUrl(message){
-  const phone = String((window.SHOP && SHOP.whatsapp) || '').replace(/\D/g,'');
+  const phone = String((typeof SHOP !== "undefined" && SHOP.whatsapp) || '').replace(/\D/g,'');
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
 function openWhatsApp(message){
-  const phone = String((window.SHOP && SHOP.whatsapp) || '').replace(/\D/g,'');
+  const phone = String((typeof SHOP !== "undefined" && SHOP.whatsapp) || '').replace(/\D/g,'');
   if(!phone){ toast('Config-də WhatsApp nömrəsi əlavə edilməyib.'); }
   window.open(getWhatsAppUrl(message),'_blank','noopener,noreferrer');
 }
@@ -140,14 +140,12 @@ function openDetail(id){
 function switchHero(index){
   heroIndex = (index + heroSlides.length) % heroSlides.length;
   const slide = heroSlides[heroIndex];
-  document.querySelectorAll('.hero-text').forEach((el, i)=>el.classList.toggle('active', i===heroIndex));
+  document.querySelectorAll('.hero-text').forEach((el, i)=>{el.classList.toggle('active', i===heroIndex);el.setAttribute('aria-hidden',String(i!==heroIndex));});
   document.querySelectorAll('#hero-dots button').forEach((el, i)=>el.classList.toggle('active', i===heroIndex));
   $('hero-main-image').src = slide.main; $('hero-main-image').alt = slide.altMain;
   $('hero-small-image-a').src = slide.smallA; $('hero-small-image-a').alt = slide.altA;
   $('hero-small-image-b').src = slide.smallB; $('hero-small-image-b').alt = slide.altB;
-  $('hero-label').textContent = slide.label;
-  $('hero-price').textContent = slide.price;
-  $('hero-note').textContent = slide.note;
+  $('hero-cta').dataset.jumpCategory = ['Hamısı','Fərdi hədiyyələr','Ev dekoru','Toxunma'][heroIndex];
 }
 
 function startHero(){
@@ -155,17 +153,18 @@ function startHero(){
   dots.innerHTML = heroSlides.map((_,i)=>`<button aria-label="Slide ${i+1}" data-hero="${i}" class="${i===0?'active':''}"></button>`).join('');
   switchHero(0);
   clearInterval(heroTimer);
-  heroTimer = setInterval(() => switchHero(heroIndex + 1), 4300);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => { if (!document.hidden && !$('hero-slider').closest('.hero').matches(':hover, :focus-within')) switchHero(heroIndex + 1); }, 6000);
 }
 
 function jumpToCategory(cat){
   category = cat;
+  $('search').value = '';
   renderProducts();
   $('shop').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function setupReveal(){
-  const els = [...document.querySelectorAll('.section-reveal')];
+  const els = [...document.querySelectorAll('.collection-card, .ordering-card, .shop .section-head')];
   if (!('IntersectionObserver' in window)) { els.forEach(el=>el.classList.add('revealed')); return; }
   const observer = new IntersectionObserver((entries)=>{
     entries.forEach(entry => {
@@ -174,8 +173,8 @@ function setupReveal(){
         observer.unobserve(entry.target);
       }
     });
-  },{threshold:.14, rootMargin:'0px 0px -6% 0px'});
-  els.forEach(el=>observer.observe(el));
+  },{threshold:.06, rootMargin:'0px 0px -2% 0px'});
+  els.forEach(el=>{el.classList.add('reveal-item');observer.observe(el);});
 }
 
 function setupParallax(){
@@ -199,7 +198,7 @@ document.addEventListener('click', async (e)=>{
   if(!btn) return;
   const d = btn.dataset || {};
   if(btn.matches('article.collection-card') && d.jumpCategory){ jumpToCategory(d.jumpCategory); return; }
-  if(d.hero){ switchHero(Number(d.hero)); clearInterval(heroTimer); heroTimer = setInterval(()=>switchHero(heroIndex+1), 4300); }
+  if(d.hero !== undefined){ switchHero(Number(d.hero)); clearInterval(heroTimer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(()=>{if(!document.hidden && !$('hero-slider').closest('.hero').matches(':hover, :focus-within')) switchHero(heroIndex+1);}, 6000); }
   if(d.detail) openDetail(d.detail);
   if(d.add){ addToCart(d.add, 1); }
   if(d.info){ const p = product(d.info); if(p) shareProductInfo(p); }
@@ -243,9 +242,10 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
+document.querySelectorAll('.collection-card').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToCategory(el.dataset.jumpCategory);}}));
 buildTabs();
 renderProducts();
 renderCart();
 startHero();
 setupReveal();
-setupParallax();
+
