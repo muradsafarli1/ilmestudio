@@ -159,7 +159,7 @@ function startHero(){
  $('hero-visual').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){switchHero(heroIndex+(dx<0?1:-1));resetHeroTimer()}},{passive:true});
 }
 function jumpToCategory(cat){
-  if(page==='home'){location.href='products.html?collection='+encodeURIComponent('Yeni il')+(cat==='Hamısı'?'':'&category='+encodeURIComponent(cat));return}
+  if(page==='home'){location.href='products.html'+(cat==='Hamısı'?'':'?category='+encodeURIComponent(cat));return}
   category=cat; $('search').value='';renderProducts();
 }
 
@@ -246,7 +246,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
 document.querySelectorAll('.collection-card').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToCategory(el.dataset.jumpCategory);}}));
 document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page')});
 if(tabsEl&&gridEl){
- const params=new URLSearchParams(location.search);const selected=params.get('collection');if(['Hamısı','Yeni il','Digər əl işləri'].includes(selected))collection=selected;
+ const params=new URLSearchParams(location.search);const selected=params.get('collection');collection='Hamısı';
  const initial=params.get('category');if(initial&&collectionProducts().some(p=>p.category===initial))category=initial;
  $('search').value=params.get('q')||'';
  function syncCollection(){document.querySelectorAll('[data-collection]').forEach(b=>{const active=b.dataset.collection===collection;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
