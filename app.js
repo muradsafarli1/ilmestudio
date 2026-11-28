@@ -164,7 +164,7 @@ function jumpToCategory(cat){
 }
 
 function setupReveal(){
-  const els = [...document.querySelectorAll('.home-links a, .custom-strip, .catalog-intro, .shop .section-head')];
+  const els = [...document.querySelectorAll('.featured-product, .home-editorial, .home-custom')];
   if (!('IntersectionObserver' in window)) { els.forEach(el=>el.classList.add('revealed')); return; }
   const observer = new IntersectionObserver((entries)=>{
     entries.forEach(entry => {
@@ -221,6 +221,12 @@ function addToCart(id, delta){
 }
 
 $('search')?.addEventListener('input', renderProducts);
+$('catalog-search-form')?.addEventListener('submit',e=>{e.preventDefault();renderProducts();});
+function renderFeatured(){
+ const el=$('featured-grid');if(!el)return;
+ el.innerHTML=[8,31,37,29].map(id=>product(id)).filter(Boolean).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${p.name}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
+}
+renderFeatured();
 $('sort')?.addEventListener('change', renderProducts);
 $('basket').addEventListener('click', ()=>{ renderCart(); cartDialog.showModal(); });
 $('header-whatsapp')?.addEventListener('click', ()=>openWhatsApp('Salam! Qış kolleksiyası barədə ümumi məlumat almaq istəyirəm.'));
