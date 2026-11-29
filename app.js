@@ -147,13 +147,13 @@ function switchHero(index){
 
 function resetHeroTimer(){
   clearInterval(heroTimer);
-  if(!paused && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer=setInterval(()=>{if(!document.hidden) switchHero(heroIndex+1)},6500);
+  if(!paused && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer=setInterval(()=>{if(!document.hidden) switchHero(heroIndex+1)},3200);
 }
 function startHero(){
  if(!$('hero-visual'))return;
  switchHero(0);resetHeroTimer();
  const hero=$('hero-visual').closest('.hero');
- hero.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover)').matches){paused=true;resetHeroTimer()}});
+ hero.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover)').matches && document.activeElement?.id==='hero-cta'){paused=true;resetHeroTimer()}});
  hero.addEventListener('pointerleave',()=>{paused=false;resetHeroTimer()});
  hero.addEventListener('focusin',()=>{paused=true;resetHeroTimer()});
  hero.addEventListener('focusout',e=>{if(!hero.contains(e.relatedTarget)){paused=false;resetHeroTimer()}});
@@ -237,7 +237,7 @@ function startShowcase(){
  const buckets=[...groups.values()],pool=[];
  for(let n=0;n<Math.max(...buckets.map(b=>b.length));n++)for(const b of buckets)if(b[n])pool.push(b[n]);
  if(pool.length>=100)$('showcase-title').textContent='100-lərlə əl işi bir yerdə';
- const count=Math.min(8,pool.length),tiles=[];
+ const count=Math.min(9,pool.length),tiles=[];
  let cursor=count,slot=0,active=false,busy=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function updateTile(tile,p){tile.dataset.detail=String(p.id);tile.setAttribute('aria-label',p.name);tile.querySelector('img').alt=p.name;tile.querySelector('img').src=p.img;}
  for(let i=0;i<count;i++){const tile=document.createElement('button');tile.type='button';tile.className='showcase-tile';const img=document.createElement('img');img.loading='lazy';img.decoding='async';tile.append(img);updateTile(tile,pool[i]);mosaic.append(tile);tiles.push(tile)}
@@ -257,7 +257,7 @@ function startShowcase(){
    preload.onerror=()=>{clearTimeout(timeout);release()};
    preload.onload=()=>{clearTimeout(timeout);if(finished||paused||!active){release();return;}tile.classList.add('switching');setTimeout(()=>{if(!paused&&!tile.matches(':hover, :focus-within'))updateTile(tile,p);tile.classList.remove('switching');release()},300)};
    preload.src=p.img;
- },1150);
+ },900);
 }
 startShowcase();
 $('sort')?.addEventListener('change', renderProducts);

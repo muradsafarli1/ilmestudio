@@ -375,3 +375,9 @@ body[data-page="products"] .catalog-search-row{grid-template-columns:minmax(0,1f
 /* Portrait photography: keep the complete model visible in cards and details. */
 .product-media,.featured-image{aspect-ratio:4/5}.product-media img,.featured-image img{object-fit:cover}.detail-layout img{aspect-ratio:4/5;object-fit:contain;max-height:68vh}.hero-main img{object-fit:cover}
 @media(max-width:760px){.detail-layout img{max-height:48vh}}
+
+/* V13: finish all three mosaic rows and separate titles from actions. */
+.showcase-tile:nth-child(9){grid-column:span 2;aspect-ratio:2.06}
+.showcase-copy{gap:clamp(30px,4vw,64px)}
+body[data-page="home"] .hero-controls{margin-top:clamp(38px,4vw,72px)}
+@media(max-width:760px){.showcase-copy{gap:30px}body[data-page="home"] .hero-controls{margin-top:32px}}
