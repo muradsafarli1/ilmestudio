@@ -371,3 +371,7 @@ body[data-page="products"] .catalog-search-row{grid-template-columns:minmax(0,1f
 @media(max-width:760px){.handmade-showcase{grid-template-columns:1fr;gap:27px;padding:38px 4vw 52px}.showcase-copy{gap:18px}.showcase-copy h2{font-size:clamp(36px,7vw,54px)}.showcase-mosaic{gap:7px}.showcase-toggle{right:4vw;bottom:7px}body[data-page="products"] .catalog-search-row{grid-template-columns:minmax(0,1fr);gap:12px}.catalog-search-stack{gap:16px;width:100%}.catalog-search-stack h1{font-size:43px}.sort-control{justify-self:end}}
 @media(max-width:420px){.showcase-mosaic{gap:5px}.showcase-copy h2{font-size:36px}.catalog-search-stack h1{font-size:39px}}
 @media(prefers-reduced-motion:reduce){.showcase-tile img{transition:none}}
+
+/* Portrait photography: keep the complete model visible in cards and details. */
+.product-media,.featured-image{aspect-ratio:4/5}.product-media img,.featured-image img{object-fit:cover}.detail-layout img{aspect-ratio:4/5;object-fit:contain;max-height:68vh}.hero-main img{object-fit:cover}
+@media(max-width:760px){.detail-layout img{max-height:48vh}}

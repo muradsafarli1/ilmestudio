@@ -14,8 +14,10 @@ let category = 'Hamısı';
 let paused = false;
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('ilme-v3-cart') || '{}') || {}; } catch {}
+for(const id of Object.keys(cart))if(!PRODUCTS.some(p=>p.id===Number(id)))delete cart[id];
 
-const heroSlides = [
+const newCatalog = PRODUCTS.some(p=>p.id===41);
+const heroSlides = newCatalog ? [[46,45,41],[52,53,54],[47,48,58],[57,56,59]].map((ids,i)=>{const [a,b,c]=ids.map(id=>PRODUCTS.find(p=>p.id===id)).map(p=>p||PRODUCTS[0]);return {main:a.img,smallA:b.img,smallB:c.img,altMain:a.name,altA:b.name,altB:c.name,category:["Hamısı","Hədiyyə qabları","Yolka bəzəkləri","Fincan üzlükləri"][i]};}) : [
   {label:'Hədiyyə dəstləri', price:'6 ₼ — 42 ₼', note:'Seçilmiş kolleksiyada qablaşdırma, açıqca və dekor məhsullarını birlikdə görün.', main:'assets/31.webp', smallA:'assets/35.webp', smallB:'assets/11.webp', altMain:'Bayram hədiyyə qutusu', altA:'Naxışlı hədiyyə kisəsi', altB:'Qış çələngi'},
   {label:'Qablaşdırma və detal', price:'6 ₼ — 39 ₼', note:'Hazır təqdimat hissi üçün kisə, qutu və açıqca kimi məhsulları seçin.', main:'assets/35.webp', smallA:'assets/34.webp', smallB:'assets/31.webp', altMain:'Naxışlı hədiyyə kisəsi', altA:'Əl işi açıqca', altB:'Bayram hədiyyə qutusu'},
   {label:'Ev üçün dekor', price:'24 ₼ — 42 ₼', note:'Çələng, mini yolka və işıqlı qış evi kimi məhsullar ev içi görüntünü tamamlayır.', main:'assets/11.webp', smallA:'assets/32.webp', smallB:'assets/39.webp', altMain:'Qış çələngi', altA:'İşıqlı qış evi', altB:'Bayram masa kompozisiyası'},
@@ -137,7 +139,8 @@ function switchHero(index){
   $('hero-main-image').src = slide.main; $('hero-main-image').alt = slide.altMain;
   $('hero-small-image-a').src = slide.smallA; $('hero-small-image-a').alt = slide.altA;
   $('hero-small-image-b').src = slide.smallB; $('hero-small-image-b').alt = slide.altB;
-  $('hero-cta').dataset.jumpCategory = ['Hamısı','Fərdi hədiyyələr','Ev dekoru','Toxunma'][heroIndex];
+  $('hero-cta').dataset.jumpCategory = slide.category || ['Hamısı','Fərdi hədiyyələr','Ev dekoru','Toxunma'][heroIndex];
+  if(newCatalog)document.querySelectorAll('.hero-text h1')[3].textContent='Bayram fincanları.';
   document.querySelectorAll('#hero-dots button').forEach((el,i)=>el.setAttribute('aria-current',String(i===heroIndex)));
   const visual=$('hero-visual'); visual.classList.remove('slide-in'); void visual.offsetWidth; visual.classList.add('slide-in');
 }
@@ -224,7 +227,7 @@ $('search')?.addEventListener('input', renderProducts);
 $('catalog-search-form')?.addEventListener('submit',e=>{e.preventDefault();renderProducts();});
 function renderFeatured(){
  const el=$('featured-grid');if(!el)return;
- el.innerHTML=[8,31,37,29].map(id=>product(id)).filter(Boolean).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${p.name}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
+ el.innerHTML=(newCatalog?[41,46,52,57]:[8,31,37,29]).map(id=>product(id)).filter(Boolean).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${p.name}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
 }
 renderFeatured();
 function startShowcase(){
