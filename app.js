@@ -16,17 +16,17 @@ let cart = {};
 try { cart = JSON.parse(localStorage.getItem('ilme-v3-cart') || '{}') || {}; } catch {}
 for(const id of Object.keys(cart))if(!PRODUCTS.some(p=>p.id===Number(id)))delete cart[id];
 
-const newCatalog = PRODUCTS.some(p=>p.id===41);
-const heroSlides = newCatalog ? [[46,45,41],[52,53,54],[47,48,58],[57,56,59]].map((ids,i)=>{const [a,b,c]=ids.map(id=>PRODUCTS.find(p=>p.id===id)).map(p=>p||PRODUCTS[0]);return {main:a.img,smallA:b.img,smallB:c.img,altMain:a.name,altA:b.name,altB:c.name,category:["Hamısı","Hədiyyə qabları","Yolka bəzəkləri","Fincan üzlükləri"][i]};}) : [
-  {label:'Hədiyyə dəstləri', price:'6 ₼ — 42 ₼', note:'Seçilmiş kolleksiyada qablaşdırma, açıqca və dekor məhsullarını birlikdə görün.', main:'assets/31.webp', smallA:'assets/35.webp', smallB:'assets/11.webp', altMain:'Bayram hədiyyə qutusu', altA:'Naxışlı hədiyyə kisəsi', altB:'Qış çələngi'},
-  {label:'Qablaşdırma və detal', price:'6 ₼ — 39 ₼', note:'Hazır təqdimat hissi üçün kisə, qutu və açıqca kimi məhsulları seçin.', main:'assets/35.webp', smallA:'assets/34.webp', smallB:'assets/31.webp', altMain:'Naxışlı hədiyyə kisəsi', altA:'Əl işi açıqca', altB:'Bayram hədiyyə qutusu'},
-  {label:'Ev üçün dekor', price:'24 ₼ — 42 ₼', note:'Çələng, mini yolka və işıqlı qış evi kimi məhsullar ev içi görüntünü tamamlayır.', main:'assets/11.webp', smallA:'assets/32.webp', smallB:'assets/39.webp', altMain:'Qış çələngi', altA:'İşıqlı qış evi', altB:'Bayram masa kompozisiyası'},
-  {label:'Toxunma fiqurlar', price:'19 ₼ — 35 ₼', note:'Yumşaq toxuma və əl işi hissi verən fiqurlar həm dekor, həm də hədiyyə kimi seçilir.', main:'assets/08.webp', smallA:'assets/06.webp', smallB:'assets/37.webp', altMain:'Toxunma Şaxta baba', altA:'Toxunma qar adamı', altB:'Toxunma mini yolka'}
-];
+const heroSlides = PRODUCTS.length ? [[46,45,41],[52,53,54],[47,74,81],[67,61,65]].map((ids,i)=>{
+ const cats=['Hamısı','Hədiyyə qabları','Yolka bəzəkləri','Amigurumi'];
+ const group=PRODUCTS.filter(p=>p.category===cats[i]);
+ const [a,b,c]=ids.map((id,j)=>PRODUCTS.find(p=>p.id===id)||group[j%Math.max(1,group.length)]||PRODUCTS[(i*3+j)%PRODUCTS.length]);
+ return {main:a.img,smallA:b.img,smallB:c.img,altMain:a.name,altA:b.name,altB:c.name,category:group.length?cats[i]:'Hamısı'};
+}) : [];
 let heroIndex = 0;
 let heroTimer;
 
-function money(v){ return `${v} ₼`; }
+function money(v){ return `${Number(v).toLocaleString('az-AZ',{maximumFractionDigits:2})} ₼`; }
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normalize(s){ return s.toLocaleLowerCase('az').normalize('NFC'); }
 function saveCart(){ try { localStorage.setItem('ilme-v3-cart', JSON.stringify(cart)); } catch {} }
 function product(id){ return PRODUCTS.find(p => p.id === Number(id)); }
@@ -56,15 +56,15 @@ function renderProducts(){
   $('results').textContent = `${list.length} məhsul`;
   gridEl.innerHTML = list.length ? list.map(p => `
     <article class="product-card section-reveal revealed">
-      <button class="product-media" data-detail="${p.id}" aria-label="${p.name}">
-        <img loading="lazy" src="${p.img}" alt="${p.name}">
+      <button class="product-media" data-detail="${p.id}" aria-label="${escapeHtml(p.name)}">
+        <img loading="lazy" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
         
       </button>
       <div class="product-info">
-        <button class="product-name" data-detail="${p.id}">${p.name}</button>
+        <button class="product-name" data-detail="${p.id}">${escapeHtml(p.name)}</button>
         <span class="product-price">${money(p.price)}</span>
       </div>
-      <p class="product-category">Kod: ${productCode(p)}</p>
+      <p class="product-category">Kod: ${escapeHtml(productCode(p))}</p>
       <div class="product-actions">
         <button data-add="${p.id}">Səbətə əlavə et</button>
         <button data-info="${p.id}">Sifariş et</button>
@@ -78,9 +78,9 @@ function renderCart(){
   $('count').textContent = items.reduce((n,p)=>n+cart[p.id],0);
   $('cart-content').innerHTML = items.length ? items.map(p => `
     <div class="cart-row">
-      <img src="${p.img}" alt="${p.name}">
+      <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
       <div>
-        <strong>${p.name}</strong>
+        <strong>${escapeHtml(p.name)}</strong>
         <div>${money(p.price)} / ədəd</div>
       </div>
       <div class="qty">
@@ -114,16 +114,16 @@ function openDetail(id){
   if(!p) return;
   $('detail-content').innerHTML = `
     <div class="detail-layout">
-      <img src="${p.img}" alt="${p.name}">
+      <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
       <div class="detail-copy">
-        <div class="detail-meta">Kod: ${productCode(p)}</div>
-        <h2>${p.name}</h2>
+        <div class="detail-meta">Kod: ${escapeHtml(productCode(p))}</div>
+        <h2>${escapeHtml(p.name)}</h2>
         <p>Qiymət və mövcudluğu WhatsApp-da dəqiqləşdirin. Şəkil nümunə modelidir.</p>
         <strong class="detail-price">${money(p.price)}</strong>
         <div class="detail-buttons">
           <button class="primary-btn" data-add="${p.id}">Səbətə əlavə et</button>
           <button class="secondary-btn" data-info="${p.id}">Sifariş et</button>
-          <button class="secondary-btn" data-open-image="${p.img}">Şəkli aç</button>
+          <button class="secondary-btn" data-open-image="${escapeHtml(p.img)}">Şəkli aç</button>
         </div>
       </div>
     </div>
@@ -140,7 +140,7 @@ function switchHero(index){
   $('hero-small-image-a').src = slide.smallA; $('hero-small-image-a').alt = slide.altA;
   $('hero-small-image-b').src = slide.smallB; $('hero-small-image-b').alt = slide.altB;
   $('hero-cta').dataset.jumpCategory = slide.category || ['Hamısı','Fərdi hədiyyələr','Ev dekoru','Toxunma'][heroIndex];
-  if(newCatalog)document.querySelectorAll('.hero-text h1')[3].textContent='Bayram fincanları.';
+
   document.querySelectorAll('#hero-dots button').forEach((el,i)=>el.setAttribute('aria-current',String(i===heroIndex)));
   const visual=$('hero-visual'); visual.classList.remove('slide-in'); void visual.offsetWidth; visual.classList.add('slide-in');
 }
@@ -151,6 +151,7 @@ function resetHeroTimer(){
 }
 function startHero(){
  if(!$('hero-visual'))return;
+ if(!heroSlides.length){$('hero-visual').hidden=true;return;}
  switchHero(0);resetHeroTimer();
  const hero=$('hero-visual').closest('.hero');
  hero.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover)').matches && document.activeElement?.id==='hero-cta'){paused=true;resetHeroTimer()}});
@@ -227,7 +228,7 @@ $('search')?.addEventListener('input', renderProducts);
 $('catalog-search-form')?.addEventListener('submit',e=>{e.preventDefault();renderProducts();});
 function renderFeatured(){
  const el=$('featured-grid');if(!el)return;
- el.innerHTML=(newCatalog?[41,46,52,57]:[8,31,37,29]).map(id=>product(id)).filter(Boolean).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${p.name}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
+ el.innerHTML=[...new Set([41,46,52,57].map(id=>product(id)).filter(Boolean).concat(PRODUCTS))].slice(0,4).map(p=>`<article class="featured-product"><button class="featured-image" data-detail="${p.id}" aria-label="${escapeHtml(p.name)}"><img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy"></button><div class="featured-product-info"><button class="product-name" data-detail="${p.id}">${escapeHtml(p.name)}</button><strong>${money(p.price)}</strong></div><button class="featured-order" data-info="${p.id}">Sifariş et</button></article>`).join('');
 }
 renderFeatured();
 function startShowcase(){
@@ -269,8 +270,8 @@ $('checkout').addEventListener('click', ()=>{
   const items = cartItems();
   if(!items.length) return;
   const total = items.reduce((n,p)=>n + p.price * cart[p.id], 0);
-  const message = 'Salam! Bu məhsulları sifariş etmək istəyirəm:%0A' + items.map(p => `• ${p.name} × ${cart[p.id]} — ${money(p.price * cart[p.id])} | Kod: ${productCode(p)}\n${photoUrl(p)}`).join('%0A') + `%0A Təxmini cəm: ${money(total)}`;
-  openWhatsApp(decodeURIComponent(message));
+  const message = 'Salam! Bu məhsulları sifariş etmək istəyirəm:\n' + items.map(p => `• ${p.name} × ${cart[p.id]} — ${money(p.price * cart[p.id])} | Kod: ${productCode(p)}\n${photoUrl(p)}`).join('\n') + `\nTəxmini cəm: ${money(total)}`;
+  openWhatsApp(message);
 });
 
 document.querySelectorAll('dialog').forEach(dialog => {
