@@ -286,11 +286,11 @@ document.querySelectorAll('dialog').forEach(dialog => {
 document.querySelectorAll('.collection-card').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToCategory(el.dataset.jumpCategory);}}));
 document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page')});
 if(tabsEl&&gridEl){
- const params=new URLSearchParams(location.search);const selected=params.get('collection');collection='Hamısı';
+ const params=new URLSearchParams(location.search);const selected=params.get('collection');collection=PRODUCTS.some(p=>p.collection===selected)?selected:'Hamısı';
  const initial=params.get('category');if(initial&&collectionProducts().some(p=>p.category===initial))category=initial;
  $('search').value=params.get('q')||'';
  function syncCollection(){document.querySelectorAll('[data-collection]').forEach(b=>{const active=b.dataset.collection===collection;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
- document.querySelectorAll('[data-collection]').forEach(b=>b.addEventListener('click',()=>{collection=b.dataset.collection;category='Hamısı';syncCollection();buildTabs();renderProducts();}));
+ document.querySelectorAll('[data-collection]').forEach(b=>b.addEventListener('click',()=>{collection=b.dataset.collection;category='Hamısı';syncCollection();buildTabs();renderProducts();const url=new URL(location.href);if(collection==='Hamısı')url.searchParams.delete('collection');else url.searchParams.set('collection',collection);url.searchParams.delete('category');history.replaceState(null,'',url); }));
  syncCollection();buildTabs();renderProducts();
 }
 renderCart();
@@ -302,3 +302,5 @@ if($('order-form')){
  $('order-form').addEventListener('submit',async e=>{e.preventDefault();const message='Salam! Fərdi sifariş vermək istəyirəm.\nMəhsul növü: '+$('order-type').value+'\n'+$('order-note').value;const file=$('order-photo').files[0];if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:message});return}catch(err){if(err.name==='AbortError')return;}}openWhatsApp(message);});
 }
 
+
+function renderBagCollection(){const el=$('bag-collection'),grid=$('bag-preview');if(!el||!grid)return;const items=PRODUCTS.filter(p=>p.collection==='Çantalar');if(!items.length)return;el.hidden=false;const picked=[];for(const p of items)if(!picked.some(x=>x.category===p.category))picked.push(p);for(const p of items)if(!picked.includes(p))picked.push(p);grid.innerHTML=picked.slice(0,4).map(p=>`<button type="button" data-detail="${p.id}" aria-label="${escapeHtml(p.name)}"><img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy"></button>`).join('');}renderBagCollection();

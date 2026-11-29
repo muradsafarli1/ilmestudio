@@ -19,7 +19,7 @@ function render(){
  const q=$('search').value.trim().toLocaleLowerCase('az');$('items').replaceChildren();
  for(const p of products.filter(x=>(x.name+' '+x.category+' '+x.code).toLocaleLowerCase('az').includes(q))){
   const item=node('article','item'),im=node('img');im.src=imgSrc(p);im.alt=p.name;im.loading='lazy';
-  const info=node('div');info.append(node('h3','',p.name),node('div','meta',p.category+' · '+p.code));
+  const info=node('div');info.append(node('h3','',p.name),node('div','meta',p.collection+' · '+p.category+' · '+p.code));
   const price=node('span','price',Number(p.price).toLocaleString('az-AZ')+' ₼');
   const actions=node('div','actions'),edit=node('button','','Düzəliş'),del=node('button','delete','Sil');
   edit.onclick=()=>openEditor(p);del.onclick=()=>{if(busy||!confirm(p.name+' silinsin?'))return;products=products.filter(x=>x.id!==p.id);setDirty(true);render();};
@@ -35,7 +35,7 @@ $('search').oninput=render;
 function clearPreview(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}photoFile=null;}
 function openEditor(p){
  if(busy)return;clearPreview();editId=p?.id??null;$('editor-title').textContent=p?'Məhsulu redaktə et':'Yeni məhsul';
- $('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('code').value=p?.code||'Avtomatik yaradılacaq';$('photo').value='';
+ $('collection').value=p?.collection==='Çantalar'?'Çantalar':'Yeni il';$('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('code').value=p?.code||'Avtomatik yaradılacaq';$('photo').value='';
  $('preview').hidden=!p;if(p)$('preview').src=imgSrc(p);$('editor').showModal();
 }
 $('new').onclick=()=>openEditor(null);$('close').onclick=()=>$('editor').close();$('editor').addEventListener('close',clearPreview);
@@ -53,7 +53,7 @@ $('edit-form').onsubmit=async e=>{
  let id=old?.id||Date.now();while(!old&&products.some(p=>p.id===id))id++;
  let img=old?.img;
  if(photoFile){const blob=await compress(photoFile);img='assets/product-'+id+'-'+Date.now()+'.webp';uploads.set(img,{blob,url:URL.createObjectURL(blob)});}
- const p={...old,id,name,price:Math.round(price*100)/100,category,img,collection:old?.collection||'Yeni il',code:old?.code||String(id)};
+ const p={...old,id,name,price:Math.round(price*100)/100,category,img,collection:$('collection').value,code:old?.code||String(id)};
  if(old)products=products.map(x=>x.id===id?p:x);else products.unshift(p);
  setDirty(true);render();$('editor').close();say('Dəyişiklik hazırdır. Canlı sayta göndərmək üçün Yayımla düyməsinə basın.');
  }catch(err){alert(err.message);}finally{button.disabled=false;}
