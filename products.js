@@ -439,5 +439,59 @@ const PRODUCTS = [
         "img":  "assets/premium-71.webp",
         "collection":  "Yeni il",
         "code":  "129830071"
+    },
+    {
+        "id":  1061,
+        "name":  "Ağ mirvarili zəncirli mini çanta",
+        "price":  69,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1061.webp",
+        "collection":  "Çantalar",
+        "code":  "129831061"
+    },
+    {
+        "id":  1062,
+        "name":  "Zümrüd kristal muncuqlu çiyin çantası",
+        "price":  65,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1062.webp",
+        "collection":  "Çantalar",
+        "code":  "129831062"
+    },
+    {
+        "id":  1063,
+        "name":  "Çəhrayı kristal muncuqlu çanta",
+        "price":  65,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1063.webp",
+        "collection":  "Çantalar",
+        "code":  "129831063"
+    },
+    {
+        "id":  1064,
+        "name":  "Qara kristal muncuqlu əl çantası",
+        "price":  60,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1064.webp",
+        "collection":  "Çantalar",
+        "code":  "129831064"
+    },
+    {
+        "id":  1065,
+        "name":  "Şampan rəngli kristal çanta",
+        "price":  68,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1065.webp",
+        "collection":  "Çantalar",
+        "code":  "129831065"
+    },
+    {
+        "id":  1066,
+        "name":  "Gecə mavisi kristal muncuqlu çanta",
+        "price":  65,
+        "category":  "Muncuqlu və mirvarili",
+        "img":  "assets/premium-1066.webp",
+        "collection":  "Çantalar",
+        "code":  "129831066"
     }
 ];
